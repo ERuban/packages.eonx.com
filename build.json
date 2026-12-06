@@ -1,0 +1,16 @@
+{
+  "latest": {
+    "version": "7.x",
+    "release": "7.0.0",
+    "ref": "pr-1969",
+    "sha": "2f54542a33ca8045a0a5e1f4f464533129d7e242"
+  },
+  "previous": {
+    "version": "6.x",
+    "release": "6.30.0",
+    "ref": "pr-1970",
+    "sha": "6b0c117b6b752b5f1e6c6b9afcd14439b9df11a8"
+  },
+  "site": "ab9f3298a4fe182a62f416ef36e89642e7a7b799",
+  "builtAt": "2026-12-06T22:07:43.549Z"
+}
