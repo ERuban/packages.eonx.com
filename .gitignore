@@ -1,14 +1,6 @@
-/docs_config_local.yaml
-/node_modules
-/projects
-/output
-
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
+/node_modules/
+/monorepo/
+/.generated/
+/dist/
+/site/
+/.vitepress/cache/

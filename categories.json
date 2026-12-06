@@ -1,0 +1,48 @@
+[
+  {
+    "key": "api",
+    "title": "API & HTTP",
+    "packages": [
+      "EasyApiPlatform",
+      "EasyApiToken",
+      "EasyHttpClient",
+      "EasyPagination",
+      "EasyRequestId",
+      "EasyRequestResponseLogging",
+      "EasyWebhook"
+    ]
+  },
+  {
+    "key": "errors",
+    "title": "Errors & logging",
+    "packages": ["EasyErrorHandler", "EasyBugsnag", "EasyLogging", "EasyActivity"]
+  },
+  {
+    "key": "async",
+    "title": "Async & jobs",
+    "packages": [
+      "EasyAsync",
+      "EasyBatch",
+      "EasyLock",
+      "EasySchedule",
+      "EasyPipeline",
+      "EasyEventDispatcher",
+      "EasyNotification"
+    ]
+  },
+  {
+    "key": "data",
+    "title": "Data & security",
+    "packages": ["EasyDoctrine", "EasyRepository", "EasyEncryption", "EasySecurity"]
+  },
+  {
+    "key": "runtime",
+    "title": "Runtime",
+    "packages": ["EasySwoole", "EasyServerless"]
+  },
+  {
+    "key": "utils",
+    "title": "Utilities & testing",
+    "packages": ["EasyUtils", "EasyRandom", "EasyDecision", "EasyTemplatingBlock", "EasyBankFiles", "EasyTest"]
+  }
+]
