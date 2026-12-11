@@ -45,7 +45,11 @@ export default defineConfigWithTheme<DefaultTheme.Config & { docs: DocsData }>({
   cleanUrls: false,
   lastUpdated: true,
   ignoreDeadLinks: true,
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteBase}logo.svg` }]],
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteBase}logo.svg` }],
+    ['meta', { property: 'og:image', content: 'https://packages.eonx.com/social-preview.png' }],
+    ['meta', { property: 'og:image:alt', content: 'EonX Packages — PHP packages for Symfony and Laravel' }],
+  ],
   markdown: {
     anchor: { slugify: githubSlug },
     // GitHub markdown: `<status code>` in a paragraph is text, not a Vue component.
