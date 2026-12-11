@@ -47,9 +47,22 @@ export default defineConfigWithTheme<DefaultTheme.Config & { docs: DocsData }>({
   ignoreDeadLinks: true,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteBase}logo.svg` }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { property: 'og:image', content: 'https://packages.eonx.com/social-preview.png' }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: 'EonX Packages — PHP packages for Symfony and Laravel' }],
   ],
+  transformHead({ title, description, pageData }) {
+    const route = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html');
+    const url = `https://packages.eonx.com/${role === 'previous' ? `${version}/` : ''}${route}`;
+    return [
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: url }],
+    ];
+  },
   markdown: {
     anchor: { slugify: githubSlug },
     // GitHub markdown: `<status code>` in a paragraph is text, not a Vue component.
