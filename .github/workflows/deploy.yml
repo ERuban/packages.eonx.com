@@ -1,0 +1,120 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */8 * * *'
+    - cron: '41 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || github.event.schedule || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  keepalive:
+    if: github.event.schedule == '41 6 * * 1'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable deploy.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  check:
+    if: github.event.schedule == '23 */8 * * *'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+      pages: read
+    steps:
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags=$(git ls-remote --tags https://github.com/eonx-com/easy-monorepo | awk '{sub(/^refs\/tags\//, "", $2); print $2, $1}')
+          releases=$(awk '$1 ~ /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ {print $1}' <<< "$tags" | sort -V)
+          latest=$(tail -n 1 <<< "$releases")
+          previous=$(grep -E "^$((${latest%%.*} - 1))\." <<< "$releases" | tail -n 1)
+          if [ -z "$latest" ] || [ -z "$previous" ]; then
+            echo "::error::cannot read the releases of easy-monorepo"
+            exit 1
+          fi
+          commit() { awk -v tag="$1" '$1 == tag || $1 == tag "^{}" {sha = $2} END {print sha}' <<< "$tags"; }
+          want=$(jq -cn --arg latest "$latest" --arg latest_sha "$(commit "$latest")" --arg previous "$previous" --arg previous_sha "$(commit "$previous")" --arg site "$GITHUB_SHA" \
+            '{latest: {release: $latest, sha: $latest_sha}, previous: {release: $previous, sha: $previous_sha}, site: $site}')
+          code=$(curl -sSL --max-time 30 -o "$RUNNER_TEMP/build.json" -w '%{http_code}' "$SITE_URL/build.json")
+          case "$code" in
+            200) have=$(jq -cs 'def ok($re): if type == "string" then test($re) else false end;
+                select(length == 1) | .[0] | select(type == "object"
+                  and (.latest.release | ok("\\A[0-9]+\\.[0-9]+\\.[0-9]+\\z")) and (.latest.sha | ok("\\A[0-9a-f]{40}\\z"))
+                  and (.previous.release | ok("\\A[0-9]+\\.[0-9]+\\.[0-9]+\\z")) and (.previous.sha | ok("\\A[0-9a-f]{40}\\z"))
+                  and (.site | ok("\\A[0-9a-f]{40}\\z")))
+                | {latest: {release: .latest.release, sha: .latest.sha}, previous: {release: .previous.release, sha: .previous.sha}, site}' "$RUNNER_TEMP/build.json") ;;
+            404) have=none ;;
+            *) echo "::error::build.json of the live site: HTTP $code"; exit 1 ;;
+          esac
+          if [ -z "$have" ]; then
+            echo "::error::build.json of the live site is not a build manifest"
+            exit 1
+          fi
+          echo "live: $have, wanted: $want"
+          if [ "$have" != "$want" ]; then
+            gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          fi
+
+  build:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: eonx-com/easy-monorepo
+          path: monorepo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

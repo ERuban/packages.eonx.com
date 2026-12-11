@@ -1,16 +1,20 @@
 {
-    "license": "MIT",
-    "scripts": {
-        "dev": "vuepress dev output",
-        "build": "vuepress build output"
-    },
-    "devDependencies": {
-        "@vuepress/plugin-back-to-top": "^1.9.9",
-        "@vuepress/plugin-google-analytics": "^1.9.9",
-        "@vuepress/plugin-nprogress": "^1.9.9",
-        "vuepress": "^1.9.9"
-    },
-    "dependencies": {
-        "vue-scrollto": "^2.20.0"
-    }
+  "name": "packages-eonx-com",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "build": "node scripts/collect.mjs && npm run build:latest && npm run build:previous && node scripts/assemble.mjs",
+    "build:latest": "DOCS_VERSION=latest vitepress build",
+    "build:previous": "DOCS_VERSION=previous vitepress build",
+    "dev": "DOCS_VERSION=latest vitepress dev",
+    "preview": "node scripts/preview.mjs",
+    "test": "node scripts/safe-markdown.test.mjs && node scripts/install-command.test.mjs && node scripts/markdown-lines.test.mjs"
+  },
+  "devDependencies": {
+    "vitepress": "2.0.0-alpha.21"
+  }
 }

@@ -1,0 +1,15 @@
+{
+  "packages/easy-api-token/laravel/config.html": "packages/easy-api-token/laravel/install.html",
+  "packages/easy-api-token/symfony/config.html": "packages/easy-api-token/symfony/install.html",
+  "packages/easy-api-token/usage.html": "packages/easy-api-token/",
+  "packages/easy-async/lumen/install.html": "6.x/packages/easy-async/lumen/install.html",
+  "packages/easy-decision/lumen/install.html": "6.x/packages/easy-decision/lumen/install.html",
+  "packages/easy-doctrine/doctrine/postgresql_migrations_fix.html": "packages/easy-doctrine/",
+  "packages/easy-doctrine/lumen/install.html": "6.x/packages/easy-doctrine/lumen/install.html",
+  "packages/easy-encryption/lumen/install.html": "6.x/packages/easy-encryption/lumen/install.html",
+  "packages/easy-error-logging/index.html": "packages/easy-logging/",
+  "packages/easy-http-client/lumen/install.html": "6.x/packages/easy-http-client/lumen/install.html",
+  "packages/easy-logging/symfony/symfony_logging_config.html": "6.x/packages/easy-logging/symfony/symfony_logging_config.html",
+  "packages/easy-pagination/resolvers/startsize_as_array_in_query_resolver.html": "packages/easy-pagination/resolvers/from_http_foundation_request_pagination_resolver.html",
+  "packages/easy-pagination/resolvers/startsize_in_query_resolver.html": "packages/easy-pagination/resolvers/from_http_foundation_request_pagination_resolver.html"
+}
